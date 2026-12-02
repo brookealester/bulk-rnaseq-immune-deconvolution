@@ -1,0 +1,103 @@
+# =========================================================================================
+# Pipeline configuration - copy this file, fill it in, and run:
+#     Rscript run_pipeline.R config/my_config.yaml
+# Relative paths are relative to THIS file's folder.
+# =========================================================================================
+
+project_name: "My RNA-seq experiment"
+output_dir: "../results"          # created if missing
+seed: 42                          # makes GSEA / PERMANOVA / plot jitter reproducible
+
+# ---- Input counts table ------------------------------------------------------------------
+# One row per gene. Needs a gene ID column, a gene symbol column, and one RAW (integer) count
+# column per sample. Accepts .xlsx/.xls, .csv, or tab-separated .tsv/.txt.
+input:
+  counts_file: "../data/counts.xlsx"
+  sheet: 1                        # Excel only: sheet name or number
+  gene_id_column: "Gene_ID"
+  gene_name_column: "Gene_Name"
+  biotype_column: null            # optional; null if your table has none
+  # Column names, with {sample} standing for each sample id below
+  raw_count_column: "{sample}_raw"
+  # Normalized counts (used for deconvolution and attribution). null = compute them here with
+  # DESeq2 size factors from all samples.
+  normalized_count_column: null
+
+# ---- Groups and samples ----------------------------------------------------------------------
+groups:
+  reference: "Control"            # baseline group: positive log2FC means higher in `comparison`
+  comparison: "Treated"
+  colors:                         # optional
+    Control: "#2166ac"
+    Treated: "#d7301f"
+
+samples:                          # every sample in the counts table that you want to use
+  - {id: C1, group: Control}
+  - {id: C2, group: Control}
+  - {id: C3, group: Control}
+  - {id: T1, group: Treated}
+  - {id: T2, group: Treated}
+  - {id: T3, group: Treated}
+
+# ---- Sample sets -----------------------------------------------------------------------------
+# Every analysis runs once per set, each set into its own output folder. Use this for
+# sensitivity analyses (e.g. with and without a suspected outlier). Each set needs at least 2
+# samples per group after exclusions.
+sample_sets:
+  - id: AllSamples
+    label: "All samples"
+    exclude: []
+  # - id: OutlierRemoved
+  #   label: "Outlier removed"
+  #   exclude: [Sample7]
+
+# ---- Gene filtering (step 01) ---------------------------------------------------------------
+# Genes whose symbol matches any regex are removed before analysis, in this order.
+gene_filters:
+  remove_blank_names: true
+  patterns:
+    - {name: "mitochondrial", regex: "^mt-"}             # mouse; human is "^MT-"
+    - {name: "RIKEN cDNA", regex: "Rik"}                 # mouse-specific
+    - {name: "predicted Gm models", regex: "^Gm[0-9]+$"} # mouse-specific
+
+# ---- Sample QC (step 01) ---------------------------------------------------------------------
+qc:
+  enabled: true
+  pca_top_genes: 500
+
+# ---- Differential expression (step 02) ------------------------------------------------------
+deseq2:
+  min_total_count: 10             # drop genes with fewer total reads across a set's samples
+  padj_cutoff: 0.05
+  fold_change_cutoff: 1.5         # DEG needs |fold change| above this (1.5 = log2FC 0.585)
+  shrinkage: "apeglm"             # apeglm | ashr | normal | none
+  highlight_genes: []             # always labelled and circled on the volcano, e.g. [Cxcl10, Il1b]
+  n_labels: 20                    # also label this many top DEGs
+
+# ---- GO enrichment (step 03) ----------------------------------------------------------------
+go:
+  enabled: true
+  orgdb: "org.Mm.eg.db"           # human: org.Hs.eg.db; rat: org.Rn.eg.db
+  ontology: "BP"                  # BP | CC | MF
+  min_gs_size: 10
+  max_gs_size: 500
+  simplify_cutoff: 0.7            # merge GO terms more similar than this, for the GO circle
+  circle_n_terms: 10
+  kerr_n_labels: 8
+  kerr_p_line: 0.001
+
+# ---- Custom gene-set panel + GSEA (step 03b) ---------------------------------------------
+geneset_gsea:
+  enabled: false
+  genesets_file: "genesets_example.csv"   # CSV with columns: set, gene
+  genome_wide_go_gsea: true
+  keyword_regex: null              # e.g. "interferon|antiviral" to pull matching GO terms
+
+# ---- Cell-type deconvolution (step 04, MOUSE ONLY) -------------------------------------------
+deconvolution:
+  enabled: false
+  methods: [mMCPcounter, seqImmuCC]
+  mmcp_genome: "GCRm38"            # GCRm38 includes Basophils; GCRm39 does not
+  seqimmucc_use_unfiltered_genes: true   # its signature includes Rik/Gm genes
+  attribution_genes: []            # genes to correlate against every cell-type estimate
+  permutations: 9999

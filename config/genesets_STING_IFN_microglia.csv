@@ -1,0 +1,58 @@
+set,gene
+"STING-cGAS core pathway",Mb21d1
+"STING-cGAS core pathway",Tmem173
+"STING-cGAS core pathway",Tbk1
+"STING-cGAS core pathway",Ikbke
+"STING-cGAS core pathway",Irf3
+"STING-cGAS core pathway",Irf7
+"Type I IFN / ISG signature",Ifnb1
+"Type I IFN / ISG signature",Ifna1
+"Type I IFN / ISG signature",Ifna2
+"Type I IFN / ISG signature",Ifnar1
+"Type I IFN / ISG signature",Ifnar2
+"Type I IFN / ISG signature",Isg15
+"Type I IFN / ISG signature",Ifit1
+"Type I IFN / ISG signature",Ifit2
+"Type I IFN / ISG signature",Ifit3
+"Type I IFN / ISG signature",Irf9
+"Type I IFN / ISG signature",Stat1
+"Type I IFN / ISG signature",Stat2
+"Type I IFN / ISG signature",Oasl1
+"Type I IFN / ISG signature",Oasl2
+"Type I IFN / ISG signature",Oas1a
+"Type I IFN / ISG signature",Mx1
+"Type I IFN / ISG signature",Mx2
+"Type I IFN / ISG signature",Rsad2
+"Type I IFN / ISG signature",Cxcl10
+"Type I IFN / ISG signature",Ccl5
+"Type I IFN / ISG signature",Usp18
+"Type I IFN / ISG signature",Ifi204
+"Type I IFN / ISG signature",Ifi205
+"Type I IFN / ISG signature",Zbp1
+"Type I IFN / ISG signature",Ddx58
+"Type I IFN / ISG signature",Ifih1
+"Microglia homeostatic markers",Tmem119
+"Microglia homeostatic markers",P2ry12
+"Microglia homeostatic markers",Sall1
+"Microglia homeostatic markers",Gpr34
+"Microglia homeostatic markers",Hexb
+"Microglia homeostatic markers",Cx3cr1
+"Microglia homeostatic markers",Csf1r
+"Microglia homeostatic markers",Trem2
+"Microglia homeostatic markers",Tyrobp
+"Microglia homeostatic markers",Aif1
+"Microglia homeostatic markers",Itgam
+"Microglia homeostatic markers",Cd68
+"Microglia homeostatic markers",C1qa
+"Microglia homeostatic markers",C1qb
+"Microglia homeostatic markers",C1qc
+"Microglia homeostatic markers",Tspo
+"Neuroinflammation / DAMP response",Il1b
+"Neuroinflammation / DAMP response",Il6
+"Neuroinflammation / DAMP response",Tnf
+"Neuroinflammation / DAMP response",Nlrp3
+"Neuroinflammation / DAMP response",Casp1
+"Neuroinflammation / DAMP response",Ptgs2
+"Neuroinflammation / DAMP response",Il18
+"Neuroinflammation / DAMP response",S100a8
+"Neuroinflammation / DAMP response",S100a9

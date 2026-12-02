@@ -1,0 +1,91 @@
+# =========================================================================================
+# Public test dataset: GSE75246 (Srinivasan et al. 2016, Nat Commun 7:11295)
+# Mice given LPS or saline i.p.; microglia and astrocytes FACS-sorted from brain 24 h later.
+#
+#   Rscript example_data/prepare_GSE75246.R          # once: downloads GEO files, builds the table
+#   Rscript run_pipeline.R config/example_GSE75246.yaml
+#
+# Two sample sets run separately: microglia (5 v 5) and astrocytes (4 v 4). Each set keeps one
+# cell type by excluding the other's samples. See example_data/README.md for expected results.
+# =========================================================================================
+
+project_name: "GSE75246: brain cells after peripheral LPS vs saline (Srinivasan 2016)"
+output_dir: "../results_GSE75246"
+seed: 42
+
+input:
+  counts_file: "../example_data/GSE75246_counts.csv"
+  gene_id_column: "Gene_ID"            # Entrez Gene IDs
+  gene_name_column: "Gene_Name"
+  biotype_column: null
+  raw_count_column: "{sample}_count"
+  normalized_count_column: null        # computed with DESeq2 size factors
+
+groups:
+  reference: "Saline"
+  comparison: "LPS"
+  colors: {Saline: "#2166ac", LPS: "#d7301f"}
+
+samples:
+  - {id: MG_Saline_1, group: Saline}
+  - {id: MG_Saline_2, group: Saline}
+  - {id: MG_Saline_3, group: Saline}
+  - {id: MG_Saline_4, group: Saline}
+  - {id: MG_Saline_5, group: Saline}
+  - {id: MG_LPS_1, group: LPS}
+  - {id: MG_LPS_2, group: LPS}
+  - {id: MG_LPS_3, group: LPS}
+  - {id: MG_LPS_4, group: LPS}
+  - {id: MG_LPS_5, group: LPS}
+  - {id: AS_Saline_1, group: Saline}
+  - {id: AS_Saline_2, group: Saline}
+  - {id: AS_Saline_3, group: Saline}
+  - {id: AS_Saline_4, group: Saline}
+  - {id: AS_LPS_1, group: LPS}
+  - {id: AS_LPS_2, group: LPS}
+  - {id: AS_LPS_3, group: LPS}
+  - {id: AS_LPS_4, group: LPS}
+
+sample_sets:
+  - id: Microglia_n10
+    label: "Microglia"
+    exclude: [AS_Saline_1, AS_Saline_2, AS_Saline_3, AS_Saline_4, AS_LPS_1, AS_LPS_2, AS_LPS_3, AS_LPS_4]
+  - id: Astrocytes_n8
+    label: "Astrocytes"
+    exclude: [MG_Saline_1, MG_Saline_2, MG_Saline_3, MG_Saline_4, MG_Saline_5, MG_LPS_1, MG_LPS_2, MG_LPS_3, MG_LPS_4, MG_LPS_5]
+
+gene_filters:
+  remove_blank_names: true             # also drops the ~2,400 retired Entrez IDs with no symbol
+  patterns:
+    - {name: "mitochondrial", regex: "^mt-"}
+    - {name: "RIKEN cDNA", regex: "Rik"}
+    - {name: "predicted Gm models", regex: "^Gm[0-9]+$"}
+
+qc: {enabled: true, pca_top_genes: 500}
+
+deseq2:
+  min_total_count: 10
+  padj_cutoff: 0.05
+  fold_change_cutoff: 1.5
+  shrinkage: "apeglm"
+  highlight_genes: [Cxcl10, Il1b, Lcn2]
+  n_labels: 20
+
+go:
+  enabled: true
+  orgdb: "org.Mm.eg.db"
+  ontology: "BP"
+
+geneset_gsea:
+  enabled: true
+  genesets_file: "genesets_STING_IFN_microglia.csv"
+  genome_wide_go_gsea: true
+  keyword_regex: "interferon|cGAS|STING|cytosolic DNA|pattern recognition|antiviral|defense response to virus|toll-like|RIG-I|MDA5|nucleic acid.*immune|innate immune response"
+
+deconvolution:
+  enabled: true
+  methods: [mMCPcounter, seqImmuCC]
+  mmcp_genome: "GCRm38"
+  seqimmucc_use_unfiltered_genes: true
+  attribution_genes: [Cxcl10]
+  permutations: 9999
