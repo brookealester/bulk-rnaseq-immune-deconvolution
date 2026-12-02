@@ -18,8 +18,8 @@ here are derived from public GEO data).
 GO circle: outer ring = DEGs in each term (red = up, blue = down in LPS); inner bars = z-score,
 the overall direction of the term's genes.
 
-++*Note: the bundled demo uses FACS-sorted cells, so it shows the QC, DESeq2 and GO steps. A demo of*++  
-++*the immune deconvolution step is in progress.*++
+> [!NOTE]
+> The bundled demo uses FACS-sorted cells, so it shows the QC, DESeq2 and GO steps. A demo of the immune deconvolution step is in progress.
 
 | Step | Script | What it does |
 |---|---|---|
